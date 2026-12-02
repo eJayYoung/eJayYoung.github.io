@@ -2,7 +2,7 @@
    交互式在线简历模板逻辑（由 OhMyCV 本地模板生成）
    - 语言切换：当数据同时包含 zh / en 时支持切换；
    - 主题切换：默认跟随系统，手动切换后记住偏好；
-   - 联系方式保护：邮箱与手机号以 XOR + Base64 密文存储，点击联系或打印时解密。
+   - 联系方式隐藏：邮箱与手机号以 XOR + Base64 做可逆混淆，仅供界面隐藏/显示，不提供安全加密。
    ============================================================================ */
 (function () {
   "use strict";
@@ -50,6 +50,7 @@
     return '<strong class="bullet-lead">' + esc(m[1]) + "</strong>" + esc(m[2]);
   }
 
+  // XOR + Base64 只是可逆混淆，任何访问者都可恢复原文，不是安全加密。
   function encodeCipher(plain) {
     if (!plain || !D.contactKey || !D.contactKey.length) return "";
     var key = D.contactKey;
@@ -257,12 +258,12 @@
         + '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(ui.contactTitle || "联系我") + '">'
         + '<button class="modal-close" data-action="close" aria-label="Close">' + icon("x") + "</button>"
         + "<h3>" + icon("mail") + esc(ui.contactTitle || "联系我") + "</h3>"
-        + '<p class="modal-hint">' + esc(ui.modalHint || "") + "</p>"
+        + '<p class="modal-hint">' + esc(ui.modalHint || "联系方式仅作隐藏展示，点击眼睛图标可显示或重新隐藏。") + "</p>"
         + '<div class="contact-rows">';
       if (hasEmail) {
         h += '<div class="contact-row" id="emailRow"><div class="contact-row-head">'
           + '<div class="contact-row-label">' + icon("mail") + esc(ui.emailLabel || "电子邮箱") + "</div>"
-          + '<button class="eye-btn" id="emailToggle" data-action="toggle-email" aria-pressed="false" aria-label="' + esc(ui.showContact || "") + '" title="' + esc(ui.showContact || "") + '">' + eyeIcons + "</button>"
+          + '<button class="eye-btn" id="emailToggle" data-action="toggle-email" aria-pressed="false" aria-label="' + esc(ui.showContact || "点击显示") + '" title="' + esc(ui.showContact || "点击显示") + '">' + eyeIcons + "</button>"
           + "</div>"
           + '<div class="contact-row-main"><span class="contact-val" id="emailBox" data-action="reveal-email">***@***.***</span>'
           + '<div class="contact-row-actions"><div class="contact-revealed-actions">'
@@ -273,7 +274,7 @@
       if (hasPhone) {
         h += '<div class="contact-row" id="phoneRow"><div class="contact-row-head">'
           + '<div class="contact-row-label">' + icon("phone") + esc(ui.phoneLabel || "联系电话") + "</div>"
-          + '<button class="eye-btn" id="phoneToggle" data-action="toggle-phone" aria-pressed="false" aria-label="' + esc(ui.showContact || "") + '" title="' + esc(ui.showContact || "") + '">' + eyeIcons + "</button>"
+          + '<button class="eye-btn" id="phoneToggle" data-action="toggle-phone" aria-pressed="false" aria-label="' + esc(ui.showContact || "点击显示") + '" title="' + esc(ui.showContact || "点击显示") + '">' + eyeIcons + "</button>"
           + "</div>"
           + '<div class="contact-row-main"><span class="contact-val" id="phoneBox" data-action="reveal-phone">+86 ***-****-****</span>'
           + '<div class="contact-row-actions"><div class="contact-revealed-actions">'
@@ -345,8 +346,8 @@
       row.setAttribute("data-revealed", "true");
       if (btn) {
         btn.setAttribute("aria-pressed", "true");
-        btn.setAttribute("aria-label", ui.hideContact || "");
-        btn.setAttribute("title", ui.hideContact || "");
+        btn.setAttribute("aria-label", ui.hideContact || "点击隐藏");
+        btn.setAttribute("title", ui.hideContact || "点击隐藏");
       }
     } else if (!show) {
       if (isShown) cfg.cipher = encodeCipher(box.textContent);
@@ -355,8 +356,8 @@
       link.href = "#";
       if (btn) {
         btn.setAttribute("aria-pressed", "false");
-        btn.setAttribute("aria-label", ui.showContact || "");
-        btn.setAttribute("title", ui.showContact || "");
+        btn.setAttribute("aria-label", ui.showContact || "点击显示");
+        btn.setAttribute("title", ui.showContact || "点击显示");
       }
     }
   }
